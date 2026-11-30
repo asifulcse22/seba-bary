@@ -171,7 +171,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
         className={presentation === 'inline'
           ? 'relative z-20 my-3 flex w-full justify-end px-1 sm:my-5 sm:px-4'
           : presentation === 'popover'
-          ? 'pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-emerald-950/20 p-2 sm:p-4'
+          ? 'pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-transparent p-2 sm:p-4'
           : 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4'}
         onClick={presentation === 'modal' ? onClose : undefined}
       >
