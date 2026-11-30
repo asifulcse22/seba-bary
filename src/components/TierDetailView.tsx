@@ -4,6 +4,7 @@ import { AccountTier, Service } from '../types';
 import { services, categories, personalServices } from '../data/servicesData';
 import { getTierPlans } from '../data/tierPlans';
 import { UserAvatar } from './UserAvatar';
+import { TierRechargeModal } from './TierRechargeModal';
 import { 
   ArrowLeft, 
   Lock, 
@@ -58,6 +59,8 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
   const { user, addBalance, showToast } = useApp();
   const plans = getTierPlans();
   const currentPlan = plans[tier];
+
+  const [isRechargeModalOpen, setIsRechargeModalOpen] = useState(false);
 
   // In-page quick deposit states for Personal unlock
   const [depositAmount, setDepositAmount] = useState<number>(500);
@@ -331,11 +334,12 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
             </div>
 
             <button
-              onClick={onOpenRecharge}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-purple-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md shadow-amber-600/30 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              type="button"
+              onClick={() => setIsRechargeModalOpen(true)}
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-purple-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md shadow-amber-600/30 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4 text-purple-950" />
-              <span>রিচার্জ করুন</span>
+              <span>ব্যালেন্স যোগ করুন</span>
             </button>
           </div>
 
@@ -343,208 +347,35 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
       </div>
 
       {/* ============================================================== */}
-      {/* 3. PERSONAL TIER: DEPOSIT LOCK BANNER & QUICK DEPOSIT (IF LOCKED) */}
+      {/* 3. PERSONAL TIER: COMPACT LOCK BANNER (OPENS RECHARGE MODAL) */}
       {/* ============================================================== */}
       {tier === 'personal' && !isPersonalUnlocked && (
-        <div className="rounded-3xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100/70 border-2 border-amber-300 p-5 sm:p-7 shadow-lg space-y-5">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-amber-200">
-            <div className="flex items-start gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
-                <Lock className="w-6 h-6 animate-pulse" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-black text-amber-950 flex items-center gap-2">
-                  <span>পার্সোনাল সেবাগুলো ব্যবহার করতে প্রথমে ডিপোজিট করুন</span>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">
-                    লক করা রয়েছে 🔒
-                  </span>
-                </h3>
-                <p className="text-xs sm:text-sm text-amber-900/90 font-medium">
-                  আপনার পার্সোনাল অ্যাকাউন্টের বর্তমান ব্যালেন্স ৳ ০। ব্যক্তিগত NID, ভোটার তথ্য, জন্ম নিবন্ধন ও অন্যান্য সেবা সচল করতে bKash বা Nagad দিয়ে এখনই ডিপোজিট করুন।
-                </p>
-              </div>
+        <div className="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 border border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <h3 className="text-sm sm:text-base font-black text-amber-950 flex flex-wrap items-center gap-2">
+                <span>পার্সোনাল সেবাগুলো সচল করতে ব্যালেন্স যোগ করুন</span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">
+                  লক করা রয়েছে 🔒
+                </span>
+              </h3>
+              <p className="text-xs text-amber-900/90 font-medium">
+                আপনার পার্সোনাল ওয়ালেটের বর্তমান ব্যালেন্স ৳ ০। সকল সেবা আনলক করতে এখনই ব্যালেন্স যোগ করুন।
+              </p>
             </div>
           </div>
 
-          {/* Direct Quick Deposit Form inside the Lock Card */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-emerald-600" />
-                <span>তাৎক্ষণিক পার্সোনাল ডিপোজিট ফর্ম (১ মিনিটে সার্ভিস আনলক)</span>
-              </h4>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                পার্সোনাল একাউন্ট
-              </span>
-            </div>
-
-            {depositError && (
-              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-                {depositError}
-              </div>
-            )}
-
-            <form onSubmit={handleQuickDepositSubmit} className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Method */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    পেমেন্ট মেথড
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDepositMethod('bKash')}
-                      className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
-                        depositMethod === 'bKash'
-                          ? 'border-pink-500 bg-pink-50 text-pink-700 ring-2 ring-pink-200'
-                          : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                      }`}
-                    >
-                      <span>bKash</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepositMethod('Nagad')}
-                      className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
-                        depositMethod === 'Nagad'
-                          ? 'border-orange-500 bg-orange-50 text-orange-700 ring-2 ring-orange-200'
-                          : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                      }`}
-                    >
-                      <span>Nagad</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Amount */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    টাকার পরিমাণ (৳)
-                  </label>
-                  <input
-                    type="number"
-                    min="50"
-                    required
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs sm:text-sm font-bold"
-                  />
-                  <div className="flex gap-1.5 mt-1.5">
-                    {[100, 500, 1000].map(amt => (
-                      <button
-                        key={amt}
-                        type="button"
-                        onClick={() => setDepositAmount(amt)}
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md border cursor-pointer ${
-                          depositAmount === amt ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 border-slate-200 text-slate-700'
-                        }`}
-                      >
-                        ৳{amt}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* TrxID & Phone */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    TrxID ও মোবাইল নম্বর
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="TrxID ()"
-                    value={trxId}
-                    onChange={(e) => setTrxId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs sm:text-sm font-medium mb-1.5 uppercase"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="প্রেরক মোবাইল নম্বর"
-                    value={senderPhone}
-                    onChange={(e) => setSenderPhone(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs font-medium"
-                  />
-                </div>
-              </div>
-
-              {/* Send Money Number Box with Smart One-Click Copy */}
-              {currentDepositNumber && (
-                <div 
-                  onClick={handleCopyNumber}
-                  title="নাম্বার কপি করতে ক্লিক করুন"
-                  className={`group p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2 shadow-2xs ${
-                    copiedNumber 
-                      ? 'bg-emerald-100 border-emerald-400 ring-2 ring-emerald-300' 
-                      : depositMethod === 'bKash'
-                      ? 'bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50/50 border-pink-200 hover:border-pink-300'
-                      : 'bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50/50 border-orange-200 hover:border-orange-300'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-slate-600">
-                        {depositMethod === 'bKash' ? 'bKash মার্চেন্ট / পার্সোনাল নাম্বার' : 'নগদ পার্সোনাল নাম্বার'} (Send Money করুন)
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-semibold">(ট্যাপ করে কপি)</span>
-                    </div>
-                    <div className={`text-base sm:text-lg font-black tracking-wider transition-colors mt-0.5 ${
-                      copiedNumber 
-                        ? 'text-emerald-800' 
-                        : depositMethod === 'bKash' 
-                        ? 'text-pink-700' 
-                        : 'text-orange-700'
-                    }`}>
-                      {currentDepositNumber}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCopyNumber();
-                    }}
-                    className={`px-3 py-1.5 rounded-xl font-bold text-xs border flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer active:scale-95 ${
-                      copiedNumber
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 hover:border-slate-400'
-                    }`}
-                  >
-                    {copiedNumber ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-white animate-in zoom-in" />
-                        <span>কপি হয়েছে!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-900" />
-                        <span>কপি করুন</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isDepositing}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 hover:shadow-lg transition-all cursor-pointer"
-              >
-                {isDepositing ? (
-                  <span>ডিপোজিট যাচাই করা হচ্ছে...</span>
-                ) : (
-                  <>
-                    <Unlock className="w-4 h-4" />
-                    <span>ডিপোজিট সম্পন্ন করে পার্সোনাল সেবাগুলো আনলক করুন</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsRechargeModalOpen(true)}
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>ব্যালেন্স যোগ করুন</span>
+          </button>
         </div>
       )}
 
@@ -568,8 +399,9 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
           </div>
 
           <button
-            onClick={onOpenRecharge}
-            className="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shrink-0"
+            type="button"
+            onClick={() => setIsRechargeModalOpen(true)}
+            className="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shrink-0 cursor-pointer"
           >
             + আরও ডিপোজিট
           </button>
@@ -631,10 +463,11 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
                 💥 সবচেয়ে বড় সুবিধা: বিজনেস একাউন্টের সব সার্ভিস পাবেন <strong>অর্ধেক দামে</strong>! নিয়ে ফুল প্রফিটে সেল করুন 💸
               </span>
               <button
-                onClick={onOpenRecharge}
+                type="button"
+                onClick={() => setIsRechargeModalOpen(true)}
                 className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs transition-all shadow-md cursor-pointer"
               >
-                এখনই ডিপোজিট করুন
+                ব্যালেন্স যোগ করুন
               </button>
             </div>
           </div>
@@ -778,12 +611,11 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
                 ডিপোজিট সফল হলেই উপরের সকল সেবা আনলক হবে এবং আপনি তাৎক্ষণিক আবেদন করতে পারবেন।
               </p>
               <button
-                onClick={() => {
-                  window.scrollTo({ top: 120, behavior: 'smooth' });
-                }}
+                type="button"
+                onClick={() => setIsRechargeModalOpen(true)}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
               >
-                ↑ উপরে গিয়ে ফর্ম পূরণ করে ডিপোজিট করুন
+                ব্যালেন্স যোগ করুন
               </button>
             </div>
           </div>
@@ -943,10 +775,11 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
             </div>
 
             <button
-              onClick={onOpenRecharge}
+              type="button"
+              onClick={() => setIsRechargeModalOpen(true)}
               className="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs sm:text-sm shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap"
             >
-              🔥 ২৯৫০৳ ডিপোজিট করে এক্টিভ করুন
+              🔥 ২৯৫০৳ ব্যালেন্স যোগ করুন
             </button>
           </div>
 
@@ -1053,6 +886,13 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
           <span>মূল ড্যাশবোর্ডে ফিরে যান</span>
         </button>
       </div>
+
+      {/* Responsive Recharge Modal Popup (Personal, Business, Sub Admin) */}
+      <TierRechargeModal
+        isOpen={isRechargeModalOpen}
+        tier={tier}
+        onClose={() => setIsRechargeModalOpen(false)}
+      />
 
     </div>
   );
