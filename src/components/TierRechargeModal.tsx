@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AccountTier } from '../types';
 import { useApp } from '../context/AppContext';
 import {
@@ -165,7 +166,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <div
         className={presentation === 'inline'
@@ -455,4 +456,8 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  return presentation === 'inline'
+    ? modalContent
+    : createPortal(modalContent, document.body);
 };
