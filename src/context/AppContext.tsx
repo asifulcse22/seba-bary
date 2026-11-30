@@ -12,8 +12,8 @@ interface AppContextType {
   goToAuthPage: (mode?: 'login' | 'register') => void;
   transactions: Transaction[];
   orders: ServiceOrder[];
-  activeTab: 'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings';
-  setActiveTab: (tab: 'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings') => void;
+  activeTab: 'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings' | 'recharge';
+  setActiveTab: (tab: 'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings' | 'recharge') => void;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
   selectedServiceForOrder: Service | null;
@@ -94,7 +94,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuthLandingMode(mode);
     setIsGuestMode(false);
   };
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'wallet_hub' | 'orders' | 'services' | 'settings' | 'recharge'>('dashboard');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedServiceForOrder, setSelectedServiceForOrder] = useState<Service | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
