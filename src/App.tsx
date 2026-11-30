@@ -40,8 +40,10 @@ const MainApp: React.FC = () => {
  
 
   const [selectedTierView, setSelectedTierView] = useState<AccountTier | null>(null);
+  const [isRechargeEntry, setIsRechargeEntry] = useState(false);
 
   const handleOpenTierModal = (tier: AccountTier = 'business') => {
+    setIsRechargeEntry(false);
     setSelectedTierView(tier);
   };
 
@@ -97,7 +99,12 @@ const MainApp: React.FC = () => {
             <div className="space-y-6">
               <TierDetailView
                 tier={selectedTierView}
-                onBack={() => setSelectedTierView(null)}
+                hideProfileBanner={isRechargeEntry}
+                openRechargeOnMount={isRechargeEntry}
+                onBack={() => {
+                  setSelectedTierView(null);
+                  setIsRechargeEntry(false);
+                }}
                 onSelectService={(svc) => setSelectedServiceForOrder(svc)}
                 onOpenRecharge={() => {
                   if (selectedTierView) {
@@ -203,7 +210,7 @@ const MainApp: React.FC = () => {
               </div>
 
               {/* Account Tier Choice ("কোন অ্যাকাউন্টটি আপনার জন্য? 🤔") with integrated balances */}
-              <TierCardsSection onOpenDetails={(tier) => setSelectedTierView(tier)} />
+              <TierCardsSection onOpenDetails={handleOpenTierModal} />
 
               {/* Service Categories Grid ("সেবার বিভাগসমূহ") */}
               <CategoryGrid onSelectCategory={(catId) => setSelectedCategory(catId)} />
@@ -234,6 +241,7 @@ const MainApp: React.FC = () => {
               onBack={() => setActiveTab('dashboard')}
               onSelectTier={(tier) => {
                 setSelectedTierView(tier);
+                setIsRechargeEntry(true);
                 setActiveTab('dashboard');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}

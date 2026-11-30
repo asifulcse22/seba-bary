@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { AccountTier, Service } from '../types';
 import { services, categories, personalServices } from '../data/servicesData';
@@ -47,6 +47,8 @@ interface TierDetailViewProps {
   onSelectService: (service: Service) => void;
   onOpenRecharge: () => void;
   onSwitchTierView: (tier: AccountTier) => void;
+  hideProfileBanner?: boolean;
+  openRechargeOnMount?: boolean;
 }
 
 export const TierDetailView: React.FC<TierDetailViewProps> = ({
@@ -54,13 +56,19 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
   onBack,
   onSelectService,
   onOpenRecharge,
-  onSwitchTierView
+  onSwitchTierView,
+  hideProfileBanner = false,
+  openRechargeOnMount = false
 }) => {
   const { user, addBalance, showToast } = useApp();
   const plans = getTierPlans();
   const currentPlan = plans[tier];
 
   const [isRechargeModalOpen, setIsRechargeModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (openRechargeOnMount) setIsRechargeModalOpen(true);
+  }, [openRechargeOnMount]);
 
   // In-page quick deposit states for Personal unlock
   const [depositAmount, setDepositAmount] = useState<number>(500);
@@ -279,6 +287,7 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
       {/* ============================================================== */}
       {/* 2. DEDICATED PROFILE & TIER HERO BANNER */}
       {/* ============================================================== */}
+      {!hideProfileBanner && (
       <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${colors.gradient} text-white p-5 sm:p-7 shadow-xl border-4 ${colors.border}`}>
         
         {/* Glow ambient background orbs */}
@@ -345,6 +354,7 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
 
         </div>
       </div>
+      )}
 
       {/* Floating recharge popup: leaves the service catalog in place underneath */}
       <TierRechargeModal
