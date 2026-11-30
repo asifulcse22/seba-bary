@@ -1,18 +1,18 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { PlusCircle, ArrowRight, Sparkles, ChevronRight } from 'lucide-react';
+import { PlusCircle, ChevronRight } from 'lucide-react';
 
 interface WalletCardProps {
   onOpenRecharge: () => void;
 }
 
 export const WalletCard: React.FC<WalletCardProps> = ({ onOpenRecharge }) => {
-  const { user, setActiveTab } = useApp();
+  const { user } = useApp();
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-white border border-emerald-100/90 shadow-md hover:shadow-lg transition-all p-3.5 sm:p-5">
       
-      {/* Decorative leaf/nature accents matching image 1 */}
+      {/* Decorative leaf/nature accents */}
       <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-32 pointer-events-none opacity-20 sm:opacity-30 bg-gradient-to-l from-emerald-400/30 to-transparent flex items-center justify-end pr-2">
         <svg viewBox="0 0 100 100" className="w-20 h-20 text-emerald-500 fill-current rotate-12">
           <path d="M50 0 C70 30 90 40 100 50 C80 60 70 80 50 100 C30 80 20 60 0 50 C10 40 30 30 50 0 Z" opacity="0.6"/>
@@ -24,16 +24,13 @@ export const WalletCard: React.FC<WalletCardProps> = ({ onOpenRecharge }) => {
         
         {/* Left: Wallet icon and current balance */}
         <div className="flex items-center gap-3.5 sm:gap-4">
-          {/* 3D Wallet & Gold Coins Icon matching Image 1 */}
           <div className="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-500 to-indigo-600 p-2.5 shadow-md flex items-center justify-center">
-            {/* Coins decoration */}
             <div className="absolute -top-1.5 -left-1 w-6 h-6 rounded-full bg-amber-400 border-2 border-yellow-200 shadow-sm flex items-center justify-center text-[10px] font-extrabold text-amber-900">
               ৳
             </div>
             <div className="absolute -top-1 right-1 w-5 h-5 rounded-full bg-yellow-300 border border-yellow-100 shadow-xs flex items-center justify-center text-[9px] font-bold text-amber-800">
               ★
             </div>
-            {/* Wallet graphic */}
             <div className="w-full h-9 bg-white/95 rounded-lg shadow-inner flex items-center justify-between px-1.5 border border-blue-200">
               <div className="w-3 h-2 bg-blue-600 rounded-xs"></div>
               <div className="w-3.5 h-3.5 rounded-full bg-amber-400 border border-amber-600 flex items-center justify-center">
@@ -54,10 +51,9 @@ export const WalletCard: React.FC<WalletCardProps> = ({ onOpenRecharge }) => {
           </div>
         </div>
 
-        {/* Divider for desktop */}
         <div className="hidden md:block w-px h-12 bg-slate-200"></div>
 
-        {/* Right: Recharge Action Button matching Image 1 ("রিচার্জ করুন >") */}
+        {/* Right: Recharge Action Button */}
         <div className="flex items-center">
           <button
             onClick={onOpenRecharge}

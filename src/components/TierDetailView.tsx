@@ -346,6 +346,14 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
         </div>
       </div>
 
+      {/* Floating recharge popup: leaves the service catalog in place underneath */}
+      <TierRechargeModal
+        isOpen={isRechargeModalOpen}
+        tier={tier}
+        presentation="popover"
+        onClose={() => setIsRechargeModalOpen(false)}
+      />
+
       {/* ============================================================== */}
       {/* 3. PERSONAL TIER: COMPACT LOCK BANNER (OPENS RECHARGE MODAL) */}
       {/* ============================================================== */}
@@ -886,13 +894,6 @@ export const TierDetailView: React.FC<TierDetailViewProps> = ({
           <span>মূল ড্যাশবোর্ডে ফিরে যান</span>
         </button>
       </div>
-
-      {/* Responsive Recharge Modal Popup (Personal, Business, Sub Admin) */}
-      <TierRechargeModal
-        isOpen={isRechargeModalOpen}
-        tier={tier}
-        onClose={() => setIsRechargeModalOpen(false)}
-      />
 
     </div>
   );

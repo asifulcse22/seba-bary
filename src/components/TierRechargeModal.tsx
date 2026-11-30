@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { AccountTier } from '../types';
 import { useApp } from '../context/AppContext';
@@ -11,7 +12,9 @@ import {
   Smartphone,
   Hash,
   ShieldCheck,
-  ChevronsRight,
+  Send,
+  Banknote,
+  ArrowRight,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -19,34 +22,37 @@ interface TierRechargeModalProps {
   isOpen: boolean;
   tier: AccountTier;
   onClose: () => void;
+  presentation?: 'modal' | 'inline' | 'popover';
 }
 
 export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
   isOpen,
   tier,
   onClose,
+  presentation = 'modal',
 }) => {
   const { addBalance, showToast } = useApp();
 
-  const defaultAmount = tier === 'personal' ? '500' : tier === 'business' ? '1450' : '2950';
+  const getDefaultAmount = () =>
+    tier === 'personal' ? '500' : tier === 'business' ? '1450' : '2950';
 
   const [method, setMethod] = useState<'bKash' | 'Nagad'>('bKash');
   const [senderPhone, setSenderPhone] = useState('');
   const [trxId, setTrxId] = useState('');
-  const [amount, setAmount] = useState(defaultAmount);
+  const [amount, setAmount] = useState(getDefaultAmount());
   const [copiedMethod, setCopiedMethod] = useState<'bKash' | 'Nagad' | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setAmount(tier === 'personal' ? '500' : tier === 'business' ? '1450' : '2950');
+      setAmount(getDefaultAmount());
       setErrorMsg(null);
     }
   }, [isOpen, tier]);
 
   const bkashNumber = '01603054567';
-  const nagadNumber = '01350084236';
+  const nagadNumber = '01746327470';
 
   const tierLabel =
     tier === 'personal'
@@ -55,58 +61,57 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
       ? 'বিজনেস ওয়ালেটে জমা দিন'
       : 'সাব-অ্যাডমিন ওয়ালেটে জমা দিন';
 
-  const handleCopy = async (e: React.MouseEvent, targetMethod: 'bKash' | 'Nagad', num: string) => {
+  const handleCopy = async (
+    e: React.MouseEvent,
+    targetMethod: 'bKash' | 'Nagad',
+    num: string
+  ) => {
     e.stopPropagation();
-    const rawDigits = num.replace(/[^0-9]/g, '');
-    let ok = false;
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(rawDigits);
-        ok = true;
-      } catch {
-        ok = false;
-      }
+
+    try {
+      await navigator.clipboard.writeText(num);
+      setCopiedMethod(targetMethod);
+      showToast(
+        `${targetMethod === 'bKash' ? 'বিকাশ' : 'নগদ'} নাম্বার কপি হয়েছে: ${num}`
+      );
+      setTimeout(() => setCopiedMethod(null), 2000);
+    } catch {
+      showToast('নাম্বার কপি করা যায়নি।');
     }
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = rawDigits;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch {
-        // ignore
-      }
-    }
-    setCopiedMethod(targetMethod);
-    showToast(`${targetMethod === 'bKash' ? 'বিকাশ' : 'নগদ'} নাম্বার কপি হয়েছে: ${rawDigits}`);
-    setTimeout(() => setCopiedMethod(null), 2000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    const numAmount = parseFloat(amount);
-    if (!senderPhone.trim() || senderPhone.trim().length < 11) {
+    const numAmount = Number(amount);
+
+    if (!senderPhone.trim() || !/^01[0-9]{9}$/.test(senderPhone.trim())) {
       setErrorMsg('সঠিক ১১ সংখ্যার প্রেরকের মোবাইল নম্বর দিন।');
       return;
     }
+
     if (!trxId.trim() || trxId.trim().length < 4) {
       setErrorMsg('সঠিক ট্রানজেকশন আইডি (TrxID) লিখুন।');
       return;
     }
-    if (!numAmount || numAmount < 50) {
-      setErrorMsg('সর্বনিম্ন রিচার্জ পরিমাণ ৳৫০।');
+
+    if (!Number.isFinite(numAmount) || numAmount <= 0) {
+      setErrorMsg('সঠিক টাকার পরিমাণ লিখুন।');
       return;
     }
 
     setIsSubmitting(true);
+
     try {
-      const res = await addBalance(numAmount, method, trxId.trim(), senderPhone.trim(), tier);
+      const res = await addBalance(
+        numAmount,
+        method,
+        trxId.trim(),
+        senderPhone.trim(),
+        tier
+      );
+
       if (res.success) {
         showToast('পেমেন্ট ভেরিফিকেশনের জন্য সফলভাবে জমা হয়েছে!');
         setSenderPhone('');
@@ -116,7 +121,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
         setErrorMsg(res.message || 'পেমেন্ট জমা দিতে সমস্যা হয়েছে।');
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'সার্ভারে যোগাযোগ করতে সমস্যা হয়েছে।');
+      setErrorMsg(err.message || 'সার্ভারে সমস্যা হয়েছে।');
     } finally {
       setIsSubmitting(false);
     }
@@ -127,28 +132,36 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
-        onClick={onClose}
+        className={presentation === 'inline'
+          ? 'relative z-20 my-3 flex w-full justify-end px-1 sm:my-5 sm:px-4'
+          : presentation === 'popover'
+          ? 'fixed inset-0 z-[100] flex items-center justify-center bg-emerald-950/15 p-2 backdrop-blur-[2px] sm:p-4'
+          : 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4'}
+        onClick={presentation !== 'inline' ? onClose : undefined}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.18 }}
+          exit={{ opacity: 0, scale: 0.96, y: 15 }}
+          transition={{ duration: 0.22 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-200 my-auto flex flex-col"
+          className={presentation === 'inline'
+            ? 'relative ml-auto flex w-full max-w-[680px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-[0_20px_55px_-18px_rgba(5,150,105,0.38)] ring-4 ring-emerald-100/70 sm:rounded-[30px]'
+            : presentation === 'popover'
+            ? 'relative my-auto flex max-h-[calc(100dvh-16px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-[0_18px_48px_-14px_rgba(15,23,42,0.3)] sm:max-h-[calc(100dvh-32px)] sm:rounded-[28px]'
+            : 'relative my-auto flex max-h-[calc(100dvh-16px)] w-full max-w-[760px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-2xl sm:max-h-[calc(100dvh-32px)] sm:rounded-[30px]'}
         >
-          {/* ১. সবুজ হেডার বার (কমপ্যাক্ট ও সলিড সাদা × বাটন) */}
-          <div className="bg-gradient-to-r from-[#048a54] via-[#059669] to-[#10b981] px-4 py-2.5 sm:py-3 text-white flex items-center justify-between gap-2.5 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-white text-[#059669] flex items-center justify-center shrink-0 shadow-sm">
-                <Wallet className="w-5 h-5" />
+          {/* Green Header */}
+          <div className="z-20 flex shrink-0 items-center justify-between gap-3 bg-gradient-to-r from-[#008c55] via-[#00a66a] to-[#00bd78] px-4 py-3 text-white sm:px-6 sm:py-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white/15 sm:h-11 sm:w-11">
+                <Wallet className="h-6 w-6 text-white" />
               </div>
-              <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-black leading-tight tracking-tight">
+              <div>
+                <h2 className="text-lg font-black sm:text-xl">
                   রিচার্জ করুন
-                </h3>
-                <p className="text-[10.5px] sm:text-[11px] font-medium text-emerald-50 truncate">
+                </h2>
+                <p className="mt-0.5 text-[11px] font-semibold text-emerald-50 sm:text-xs">
                   আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন
                 </p>
               </div>
@@ -157,170 +170,197 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-7 h-7 rounded-full bg-white hover:bg-emerald-50 text-[#059669] flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shrink-0 cursor-pointer shadow-sm"
-              title="বন্ধ করুন"
+              aria-label="পেমেন্ট পপ-আপ বন্ধ করুন"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#009b63] shadow-sm transition hover:bg-emerald-100 sm:h-10 sm:w-10"
             >
-              <X className="w-4 h-4 stroke-[3]" />
+              <X className="h-5 w-5 stroke-[3]" />
             </button>
           </div>
 
-          {/* ২. কমপ্যাক্ট মডাল বডি (স্ক্রল ছাড়াই পুরোটা দেখাবে) */}
-          <div className="p-3 sm:p-4 space-y-2.5">
-            {/* পেমেন্ট মেথড কার্ড (bKash ও Nagad) */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {/* bKash Card */}
-              <div
+          {/* Modal Body */}
+          <div className="min-h-0 space-y-3 overflow-y-auto bg-gradient-to-b from-emerald-50/60 via-white to-white p-3 sm:space-y-3.5 sm:p-4">
+
+            {/* Payment Methods */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+
+              {/* bKash */}
+              <button
+                type="button"
                 onClick={() => setMethod('bKash')}
-                className={`relative rounded-2xl p-2 sm:p-2.5 transition-all cursor-pointer flex flex-col items-center text-center ${
+                className={`relative min-w-0 rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
                   method === 'bKash'
-                    ? 'border-2 border-[#e2136e] bg-[#fdf2f8] shadow-xs'
-                    : 'border border-slate-200 bg-white hover:border-pink-300'
+                    ? 'border-[#e2136e] bg-[#fff0f7] shadow-sm'
+                    : 'border-[#f5c6dc] bg-[#fff9fc] hover:border-pink-300'
                 }`}
               >
                 {method === 'bKash' && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#e2136e] text-white flex items-center justify-center shadow-2xs">
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#e2136e] text-white">
+                    <Check className="h-4 w-4 stroke-[3]" />
                   </span>
                 )}
 
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 36 36" fill="none">
-                    <path d="M18 4L28 14L19 20L18 4Z" fill="#E2136E" />
-                    <path d="M18 4L19 20L9 15L18 4Z" fill="#C1125F" />
-                    <path d="M19 20L28 14L23 30L19 20Z" fill="#9E0C4D" />
-                    <path d="M9 15L19 20L13 31L9 15Z" fill="#E2136E" />
-                  </svg>
-                  <span className="font-black text-sm text-slate-900">bKash</span>
+                <div className="mt-0.5 flex items-center justify-center gap-1.5">
+                  <img
+                    src="/images/bkash-mark.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+                  />
+                  <span className="text-lg font-black text-[#e2136e] sm:text-xl">
+                    bKash
+                  </span>
                 </div>
-                <span className="text-[10.5px] font-bold text-slate-700 leading-tight">বিকাশ</span>
 
-                <div className="mt-1.5 w-full flex items-center justify-between gap-1 px-2 py-1 rounded-full bg-pink-100/80 border border-pink-200/80">
-                  <span className="font-mono font-black text-[11px] text-slate-900 tracking-tight truncate pl-0.5">
+                <span className="text-sm font-bold text-slate-800 sm:text-base">
+                  বিকাশ
+                </span>
+
+                <div className="mt-1.5 flex w-full items-center justify-between gap-1 rounded-full bg-[#fce1ee] px-2.5 py-1.5 sm:px-3">
+                  <span className="truncate font-mono text-xs font-bold text-slate-900 sm:text-sm">
                     {bkashNumber}
                   </span>
-                  <button
-                    type="button"
+                  <span
+                    role="button"
                     onClick={(e) => handleCopy(e, 'bKash', bkashNumber)}
-                    className="p-0.5 rounded-full hover:bg-pink-200/70 text-slate-700 shrink-0 cursor-pointer"
-                    title="নাম্বার কপি করুন"
+                    aria-label="বিকাশ নম্বর কপি করুন"
+                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm"
                   >
                     {copiedMethod === 'bKash' ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="h-4 w-4 text-emerald-600" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="h-4 w-4 text-slate-700" />
                     )}
-                  </button>
+                  </span>
                 </div>
-              </div>
+              </button>
 
-              {/* Nagad Card */}
-              <div
+              {/* Nagad */}
+              <button
+                type="button"
                 onClick={() => setMethod('Nagad')}
-                className={`relative rounded-2xl p-2 sm:p-2.5 transition-all cursor-pointer flex flex-col items-center text-center ${
+                className={`relative min-w-0 rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
                   method === 'Nagad'
-                    ? 'border-2 border-[#f26522] bg-[#fff7ed] shadow-xs'
-                    : 'border border-amber-200/80 bg-[#fffaf3] hover:border-orange-300'
+                    ? 'border-[#f26522] bg-[#fff4e7] shadow-sm'
+                    : 'border-[#f5d9a0] bg-[#fffbf3] hover:border-orange-300'
                 }`}
               >
                 {method === 'Nagad' && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#f26522] text-white flex items-center justify-center shadow-2xs">
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#f26522] text-white">
+                    <Check className="h-4 w-4 stroke-[3]" />
                   </span>
                 )}
 
-                <div className="flex items-center gap-1.5">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-tr from-[#ed1c24] to-[#f7941d] flex items-center justify-center text-white font-black text-[11px] shadow-2xs">
-                    ন
-                  </div>
-                  <span className="font-black text-sm text-[#d84315]">নগদ</span>
+                <div className="mt-0.5 flex items-center justify-center gap-1.5">
+                  <img
+                    src="/images/nagad-mark.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+                  />
+                  <span className="text-lg font-black text-[#e34b26] sm:text-xl">নগদ</span>
                 </div>
-                <span className="text-[10.5px] font-bold text-slate-700 leading-tight">নগদ</span>
 
-                <div className="mt-1.5 w-full flex items-center justify-between gap-1 px-2 py-1 rounded-full bg-amber-100/70 border border-amber-200/80">
-                  <span className="font-mono font-black text-[11px] text-slate-900 tracking-tight truncate pl-0.5">
+                <span className="text-sm font-bold text-slate-800 sm:text-base">
+                  নগদ
+                </span>
+
+                <div className="mt-1.5 flex w-full items-center justify-between gap-1 rounded-full bg-[#fff0d1] px-2.5 py-1.5 sm:px-3">
+                  <span className="truncate font-mono text-xs font-bold text-slate-900 sm:text-sm">
                     {nagadNumber}
                   </span>
-                  <button
-                    type="button"
+                  <span
+                    role="button"
                     onClick={(e) => handleCopy(e, 'Nagad', nagadNumber)}
-                    className="p-0.5 rounded-full hover:bg-amber-200/70 text-slate-700 shrink-0 cursor-pointer"
-                    title="নাম্বার কপি করুন"
+                    aria-label="নগদ নম্বর কপি করুন"
+                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm"
                   >
                     {copiedMethod === 'Nagad' ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="h-4 w-4 text-emerald-600" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="h-4 w-4 text-slate-700" />
                     )}
-                  </button>
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            {/* Payment Instructions */}
+            <div className="rounded-2xl border border-[#a7edca] bg-[#e5faef] p-2.5 sm:p-3">
+              <div className="mb-2 flex items-center justify-center gap-1.5">
+                <Info className="h-4 w-4 text-[#009b62] fill-[#009b62] stroke-white" />
+                <h3 className="text-sm font-black text-[#07844f] sm:text-base">
+                  পেমেন্ট করার নিয়ম
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-3 divide-x divide-[#8bd9b2]">
+                <div className="flex flex-col items-center gap-0.5 px-1 text-center">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                    1
+                  </span>
+                  <Send className="h-3 w-3 text-[#079b63]" />
+                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                    নম্বরে টাকা পাঠান
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-center gap-0.5 px-1 text-center">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                    2
+                  </span>
+                  <Hash className="h-3 w-3 text-[#079b63]" />
+                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                    TrxID লিখুন
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-center gap-0.5 px-1 text-center">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                    3
+                  </span>
+                  <Banknote className="h-3 w-3 text-[#079b63]" />
+                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                    টাকার পরিমাণ লিখুন
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* পেমেন্ট করার নিয়ম (৩ ধাপ কমপ্যাক্ট) */}
-            <div className="rounded-2xl bg-[#ecfdf5] border border-[#a7f3d0] px-2.5 py-2 text-center space-y-1.5">
-              <div className="inline-flex items-center gap-1 text-[11px] font-black text-[#065f46]">
-                <Info className="w-3.5 h-3.5 text-[#059669]" />
-                <span>পেমেন্ট করার নিয়ম</span>
-              </div>
-
-              <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-0.5 text-[9.5px] sm:text-[10px] font-bold text-slate-800">
-                <div className="flex flex-col items-center gap-0.5">
-                  <span className="w-4 h-4 rounded-full bg-[#059669] text-white text-[9px] font-black flex items-center justify-center">
-                    ১
-                  </span>
-                  <span className="leading-tight">নম্বরে Send Money করুন</span>
-                </div>
-
-                <ChevronsRight className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
-
-                <div className="flex flex-col items-center gap-0.5">
-                  <span className="w-4 h-4 rounded-full bg-[#059669] text-white text-[9px] font-black flex items-center justify-center">
-                    ২
-                  </span>
-                  <span className="leading-tight">Transaction ID দিয়ে দিন</span>
-                </div>
-
-                <ChevronsRight className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
-
-                <div className="flex flex-col items-center gap-0.5">
-                  <span className="w-4 h-4 rounded-full bg-[#059669] text-white text-[9px] font-black flex items-center justify-center">
-                    ৩
-                  </span>
-                  <span className="leading-tight">কত টাকা পাঠিয়েছেন লিখুন</span>
-                </div>
-              </div>
-            </div>
-
-            {/* এরর মেসেজ */}
+            {/* Error */}
             {errorMsg && (
-              <div className="p-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold text-center">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold text-center">
                 {errorMsg}
               </div>
             )}
 
-            {/* ফর্ম ইনপুট (স্লিক রাউন্ডেড পিল স্টাইল) */}
-            <form onSubmit={handleSubmit} className="space-y-2">
-              {/* প্রেরকের মোবাইল নম্বর */}
-              <div className="space-y-0.5">
-                <label className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800 px-1">
-                  <Smartphone className="w-3.5 h-3.5 text-slate-600" />
-                  <span>প্রেরকের মোবাইল নম্বর</span>
+            {/* Payment Form */}
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+
+              {/* Sender Phone */}
+              <div>
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                  <Smartphone className="h-4 w-4 text-slate-700" />
+                  প্রেরকের মোবাইল নম্বর
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={11}
                   required
                   placeholder="01XXXXXXXXX"
                   value={senderPhone}
-                  onChange={(e) => setSenderPhone(e.target.value)}
-                  className="w-full px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-100 outline-none text-xs sm:text-sm font-semibold text-slate-900"
+                  onChange={(e) =>
+                    setSenderPhone(e.target.value.replace(/\D/g, '').slice(0, 11))
+                  }
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
                 />
               </div>
 
-              {/* ট্রানজেকশন আইডি */}
-              <div className="space-y-0.5">
-                <label className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800 px-1">
-                  <Hash className="w-3.5 h-3.5 text-[#059669]" />
-                  <span>ট্রানজেকশন আইডি (TrxID)</span>
+              {/* Transaction ID */}
+              <div>
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                  <Hash className="h-4 w-4 text-emerald-600" />
+                  ট্রানজেকশন আইডি (TrxID)
                 </label>
                 <input
                   type="text"
@@ -328,43 +368,52 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                   placeholder="যেমন: BK9A72LK19"
                   value={trxId}
                   onChange={(e) => setTrxId(e.target.value.toUpperCase())}
-                  className="w-full px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-100 outline-none text-xs sm:text-sm font-mono font-bold uppercase text-slate-900"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
                 />
               </div>
 
-              {/* কত টাকা পাঠিয়েছেন */}
-              <div className="space-y-0.5">
-                <label className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800 px-1">
-                  <span className="text-xs">💰</span>
-                  <span>কত টাকা পাঠিয়েছেন?</span>
+              {/* Amount */}
+              <div>
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                  <Banknote className="h-4 w-4 text-amber-500" />
+                  কত টাকা পাঠিয়েছেন?
                 </label>
                 <input
                   type="number"
-                  min={50}
+                  min="1"
                   required
-                  placeholder={`যেমন: ${defaultAmount}`}
+                  placeholder="যেমন: 1450"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-100 outline-none text-xs sm:text-sm font-black text-slate-900"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
                 />
               </div>
 
-              {/* সাবমিট বাটন */}
+              {/* Submit */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full mt-1 py-2.5 rounded-full bg-gradient-to-r from-[#048a54] via-[#059669] to-[#10b981] hover:from-[#037547] hover:to-[#059669] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-70"
+                className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#009b62] via-[#00a96b] to-[#00b879] py-2.5 text-sm font-black text-white shadow-md shadow-emerald-600/20 transition-all hover:from-[#008c55] hover:to-[#009b62] disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0 sm:self-end sm:py-2.5"
               >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{isSubmitting ? 'পেমেন্ট যাচাই হচ্ছে...' : tierLabel}</span>
+                {isSubmitting ? (
+                  'প্রসেসিং হচ্ছে...'
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-5 w-5 stroke-[2.5]" />
+                    {tierLabel}
+                  </>
+                )}
               </button>
             </form>
 
-            {/* নিচের সুরক্ষা নোট */}
-            <div className="rounded-full bg-[#ecfdf5] border border-[#a7f3d0] py-1.5 px-3 flex items-center justify-center gap-1.5 text-[10.5px] font-bold text-[#065f46]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-              <span>পেমেন্ট যাচাইয়ের পর আপনার ওয়ালেটে টাকা যোগ হবে</span>
+            {/* Verification Notice */}
+            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#c0f0d5] bg-[#e6fbef] px-3 py-2">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#079b63]" />
+              <p className="text-[11px] font-bold text-slate-800 text-center sm:text-xs">
+                পেমেন্ট যাচাইয়ের পর আপনার ওয়ালেটে টাকা যোগ হবে
+              </p>
             </div>
+
           </div>
         </motion.div>
       </div>

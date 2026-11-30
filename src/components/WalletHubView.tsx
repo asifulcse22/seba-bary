@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AccountTier } from '../types';
 import { TIER_PRICES } from '../data/tierPlans';
+import { TierRechargeModal } from './TierRechargeModal';
 
 export const WalletHubView: React.FC = () => {
   const { 
@@ -36,6 +37,7 @@ export const WalletHubView: React.FC = () => {
   // Active view tier: Defaults to logged-in user's active tier (e.g. 'personal' or 'business')
   const [selectedViewTier, setSelectedViewTier] = useState<AccountTier>(() => user?.activeTier || 'personal');
   const [txFilter, setTxFilter] = useState<'all' | AccountTier>('all');
+  const [isRechargeModalOpen, setIsRechargeModalOpen] = useState(false);
 
   // Keep synced if user's active tier changes
   useEffect(() => {
@@ -226,13 +228,13 @@ export const WalletHubView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setDepositAmount('500');
-                  document.getElementById('add-balance-form')?.scrollIntoView({ behavior: 'smooth' });
+                  handleSelectViewTier('personal');
+                  setIsRechargeModalOpen(true);
                 }}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="ml-auto flex w-fit items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-sky-600 to-indigo-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:shadow-md cursor-pointer"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>পার্সোনাল অ্যাকাউন্টে ব্যালেন্স যোগ করুন</span>
+                <span>ব্যালেন্স যোগ করুন</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
               <div className="grid grid-cols-2 gap-2">
@@ -304,13 +306,13 @@ export const WalletHubView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setDepositAmount('1450');
-                  document.getElementById('add-balance-form')?.scrollIntoView({ behavior: 'smooth' });
+                  handleSelectViewTier('business');
+                  setIsRechargeModalOpen(true);
                 }}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-600 text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="ml-auto flex w-fit items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:shadow-md cursor-pointer"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>বিজনেস অ্যাকাউন্টে ব্যালেন্স যোগ করুন</span>
+                <span>ব্যালেন্স যোগ করুন</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
               <div className="grid grid-cols-2 gap-2">
@@ -382,13 +384,13 @@ export const WalletHubView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setDepositAmount('2950');
-                  document.getElementById('add-balance-form')?.scrollIntoView({ behavior: 'smooth' });
+                  handleSelectViewTier('sub_admin');
+                  setIsRechargeModalOpen(true);
                 }}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="ml-auto flex w-fit items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:shadow-md cursor-pointer"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>সাব-এডমিন অ্যাকাউন্টে ব্যালেন্স যোগ করুন</span>
+                <span>ব্যালেন্স যোগ করুন</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
               <div className="grid grid-cols-2 gap-2">
@@ -430,12 +432,12 @@ export const WalletHubView: React.FC = () => {
       </div>
 
       {/* Middle Two Columns: Add Balance & Withdraw Forms */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 gap-5 sm:gap-6">
         
         {/* Left Column: ব্যালেন্স অ্যাড করুন (Add Balance Form) */}
         <div 
           id="add-balance-form" 
-          className={`rounded-3xl bg-white border shadow-md p-4 sm:p-6 space-y-4 transition-all ${
+          className={`hidden rounded-3xl bg-white border shadow-md p-4 sm:p-6 space-y-4 transition-all ${
             selectedViewTier === 'personal'
               ? 'border-blue-200/90'
               : selectedViewTier === 'business'
@@ -1175,6 +1177,7 @@ export const WalletHubView: React.FC = () => {
             🎧
           </div>
           <div>
+
             <h4 className="text-xs sm:text-sm font-bold text-slate-800">সাপোর্ট (২৪/৭)</h4>
             <p className="text-[11px] text-slate-500">সার্বক্ষণিক সহায়তা</p>
           </div>
@@ -1211,6 +1214,12 @@ export const WalletHubView: React.FC = () => {
         </div>
 
       </div>
+
+      <TierRechargeModal
+        isOpen={isRechargeModalOpen}
+        tier={selectedViewTier}
+        onClose={() => setIsRechargeModalOpen(false)}
+      />
 
       {/* Return to Dashboard Bottom CTA */}
       <div className="flex justify-center pt-2 pb-6">

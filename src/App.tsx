@@ -37,6 +37,8 @@ const MainApp: React.FC = () => {
     switchTier
   } = useApp();
 
+ 
+
   const [selectedTierView, setSelectedTierView] = useState<AccountTier | null>(null);
 
   const handleOpenTierModal = (tier: AccountTier = 'business') => {
