@@ -44,6 +44,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
   const [copiedMethod, setCopiedMethod] = useState<'bKash' | 'Nagad' | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [popoverTop, setPopoverTop] = useState<number | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -85,6 +86,28 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
       body.style.overflow = previousBodyStyles.overflow;
       root.style.overflow = previousRootOverflow;
       window.scrollTo(0, scrollY);
+    };
+  }, [isOpen, presentation]);
+
+  useEffect(() => {
+    if (!isOpen || presentation !== 'popover') return;
+
+    const updatePopoverPosition = () => {
+      const viewport = window.visualViewport;
+      setPopoverTop(viewport ? viewport.offsetTop + viewport.height / 2 : window.innerHeight / 2);
+    };
+
+    updatePopoverPosition();
+    window.addEventListener('scroll', updatePopoverPosition, { passive: true });
+    window.addEventListener('resize', updatePopoverPosition, { passive: true });
+    window.visualViewport?.addEventListener('scroll', updatePopoverPosition, { passive: true });
+    window.visualViewport?.addEventListener('resize', updatePopoverPosition, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', updatePopoverPosition);
+      window.removeEventListener('resize', updatePopoverPosition);
+      window.visualViewport?.removeEventListener('scroll', updatePopoverPosition);
+      window.visualViewport?.removeEventListener('resize', updatePopoverPosition);
     };
   }, [isOpen, presentation]);
 
@@ -172,8 +195,9 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
         className={presentation === 'inline'
           ? 'relative z-20 my-3 flex w-full justify-end px-1 sm:my-5 sm:px-4'
           : presentation === 'popover'
-          ? 'pointer-events-none fixed left-0 right-0 top-[50svh] z-[100] flex -translate-y-1/2 items-center justify-center bg-transparent p-2 sm:inset-0 sm:top-0 sm:translate-y-0 sm:p-4'
+          ? 'pointer-events-none fixed left-0 right-0 z-[100] flex -translate-y-1/2 items-center justify-center bg-transparent p-2 sm:inset-0 sm:top-0 sm:translate-y-0 sm:p-4'
           : 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4'}
+        style={presentation === 'popover' && popoverTop !== null ? { top: `${popoverTop}px` } : undefined}
         onClick={presentation === 'modal' ? onClose : undefined}
       >
         <motion.div
