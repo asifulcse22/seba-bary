@@ -135,7 +135,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
         className={presentation === 'inline'
           ? 'relative z-20 my-3 flex w-full justify-end px-1 sm:my-5 sm:px-4'
           : presentation === 'popover'
-          ? 'fixed inset-0 z-[100] flex items-center justify-center bg-emerald-950/20 p-3 sm:p-4'
+          ? 'relative z-30 my-2 flex w-full justify-center px-0.5 sm:fixed sm:inset-0 sm:my-0 sm:items-center sm:bg-emerald-950/20 sm:p-4'
           : 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4'}
         onClick={presentation !== 'inline' ? onClose : undefined}
       >
@@ -148,20 +148,20 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
           className={presentation === 'inline'
             ? 'relative ml-auto flex w-full max-w-[680px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-[0_20px_55px_-18px_rgba(5,150,105,0.38)] ring-4 ring-emerald-100/70 sm:rounded-[30px]'
             : presentation === 'popover'
-            ? 'relative my-auto flex max-h-[78dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-[0_18px_48px_-14px_rgba(15,23,42,0.3)] sm:max-h-[calc(100dvh-32px)] sm:rounded-[28px]'
+            ? 'relative flex w-full max-w-[680px] flex-col overflow-hidden rounded-[20px] border-2 border-emerald-300 bg-white shadow-[0_14px_36px_-14px_rgba(15,23,42,0.28)] sm:my-auto sm:max-h-[calc(100dvh-32px)] sm:rounded-[28px]'
             : 'relative my-auto flex max-h-[calc(100dvh-16px)] w-full max-w-[760px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-2xl sm:max-h-[calc(100dvh-32px)] sm:rounded-[30px]'}
         >
           {/* Green Header */}
-          <div className="z-20 flex shrink-0 items-center justify-between gap-3 bg-gradient-to-r from-[#008c55] via-[#00a66a] to-[#00bd78] px-4 py-3 text-white sm:px-6 sm:py-3.5">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white/15 sm:h-11 sm:w-11">
-                <Wallet className="h-6 w-6 text-white" />
+          <div className="z-20 flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-[#008c55] via-[#00a66a] to-[#00bd78] px-3 py-2 text-white sm:gap-3 sm:px-6 sm:py-3.5">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white/15 sm:h-11 sm:w-11">
+                <Wallet className="h-5 w-5 text-white sm:h-6 sm:w-6" />
               </div>
               <div>
-                <h2 className="text-lg font-black sm:text-xl">
+                <h2 className="text-base font-black sm:text-xl">
                   রিচার্জ করুন
                 </h2>
-                <p className="mt-0.5 text-[11px] font-semibold text-emerald-50 sm:text-xs">
+                <p className="mt-0.5 text-[9px] font-semibold leading-tight text-emerald-50 sm:text-xs">
                   আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন
                 </p>
               </div>
@@ -171,23 +171,23 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="পেমেন্ট পপ-আপ বন্ধ করুন"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#009b63] shadow-sm transition hover:bg-emerald-100 sm:h-10 sm:w-10"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#009b63] shadow-sm transition hover:bg-emerald-100 sm:h-10 sm:w-10"
             >
               <X className="h-5 w-5 stroke-[3]" />
             </button>
           </div>
 
           {/* Modal Body */}
-          <div className="min-h-0 space-y-3 overflow-y-auto bg-gradient-to-b from-emerald-50/60 via-white to-white p-3 sm:space-y-3.5 sm:p-4">
+          <div className={`min-h-0 space-y-2 bg-gradient-to-b from-emerald-50/60 via-white to-white p-2 sm:space-y-3.5 sm:p-4 ${presentation === 'popover' ? 'overflow-visible sm:overflow-y-auto' : 'overflow-y-auto'}`}>
 
             {/* Payment Methods */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-3">
 
               {/* bKash */}
               <button
                 type="button"
                 onClick={() => setMethod('bKash')}
-                className={`relative min-w-0 rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
+                className={`relative min-w-0 rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
                   method === 'bKash'
                     ? 'border-[#e2136e] bg-[#fff0f7] shadow-sm'
                     : 'border-[#f5c6dc] bg-[#fff9fc] hover:border-pink-300'
@@ -204,26 +204,26 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                     src="/images/bkash-mark.svg"
                     alt=""
                     aria-hidden="true"
-                    className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+                    className="h-6 w-6 shrink-0 object-contain sm:h-9 sm:w-9"
                   />
-                  <span className="text-lg font-black text-[#e2136e] sm:text-xl">
+                  <span className="text-sm font-black text-[#e2136e] sm:text-xl">
                     bKash
                   </span>
                 </div>
 
-                <span className="text-sm font-bold text-slate-800 sm:text-base">
+                <span className="text-xs font-bold text-slate-800 sm:text-base">
                   বিকাশ
                 </span>
 
-                <div className="mt-1.5 flex w-full items-center justify-between gap-1 rounded-full bg-[#fce1ee] px-2.5 py-1.5 sm:px-3">
-                  <span className="truncate font-mono text-xs font-bold text-slate-900 sm:text-sm">
+                <div className="mt-1 flex w-full items-center justify-between gap-1 rounded-full bg-[#fce1ee] px-2 py-1 sm:mt-1.5 sm:px-3 sm:py-1.5">
+                  <span className="truncate font-mono text-[10px] font-bold text-slate-900 sm:text-sm">
                     {bkashNumber}
                   </span>
                   <span
                     role="button"
                     onClick={(e) => handleCopy(e, 'bKash', bkashNumber)}
                     aria-label="বিকাশ নম্বর কপি করুন"
-                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm sm:h-7 sm:w-7"
                   >
                     {copiedMethod === 'bKash' ? (
                       <Check className="h-4 w-4 text-emerald-600" />
@@ -238,7 +238,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
               <button
                 type="button"
                 onClick={() => setMethod('Nagad')}
-                className={`relative min-w-0 rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
+                className={`relative min-w-0 rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3 flex flex-col items-center justify-center gap-0.5 transition-all ${
                   method === 'Nagad'
                     ? 'border-[#f26522] bg-[#fff4e7] shadow-sm'
                     : 'border-[#f5d9a0] bg-[#fffbf3] hover:border-orange-300'
@@ -255,24 +255,24 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                     src="/images/nagad-mark.svg"
                     alt=""
                     aria-hidden="true"
-                    className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+                    className="h-6 w-6 shrink-0 object-contain sm:h-9 sm:w-9"
                   />
-                  <span className="text-lg font-black text-[#e34b26] sm:text-xl">নগদ</span>
+                  <span className="text-sm font-black text-[#e34b26] sm:text-xl">নগদ</span>
                 </div>
 
-                <span className="text-sm font-bold text-slate-800 sm:text-base">
+                <span className="text-xs font-bold text-slate-800 sm:text-base">
                   নগদ
                 </span>
 
-                <div className="mt-1.5 flex w-full items-center justify-between gap-1 rounded-full bg-[#fff0d1] px-2.5 py-1.5 sm:px-3">
-                  <span className="truncate font-mono text-xs font-bold text-slate-900 sm:text-sm">
+                <div className="mt-1 flex w-full items-center justify-between gap-1 rounded-full bg-[#fff0d1] px-2 py-1 sm:mt-1.5 sm:px-3 sm:py-1.5">
+                  <span className="truncate font-mono text-[10px] font-bold text-slate-900 sm:text-sm">
                     {nagadNumber}
                   </span>
                   <span
                     role="button"
                     onClick={(e) => handleCopy(e, 'Nagad', nagadNumber)}
                     aria-label="নগদ নম্বর কপি করুন"
-                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm sm:h-7 sm:w-7"
                   >
                     {copiedMethod === 'Nagad' ? (
                       <Check className="h-4 w-4 text-emerald-600" />
@@ -285,41 +285,41 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
             </div>
 
             {/* Payment Instructions */}
-            <div className="rounded-2xl border border-[#a7edca] bg-[#e5faef] p-2.5 sm:p-3">
-              <div className="mb-2 flex items-center justify-center gap-1.5">
-                <Info className="h-4 w-4 text-[#009b62] fill-[#009b62] stroke-white" />
-                <h3 className="text-sm font-black text-[#07844f] sm:text-base">
+            <div className="rounded-xl border border-[#a7edca] bg-[#e5faef] p-1.5 sm:rounded-2xl sm:p-3">
+              <div className="mb-1 flex items-center justify-center gap-1 sm:mb-2 sm:gap-1.5">
+                <Info className="h-3 w-3 text-[#009b62] fill-[#009b62] stroke-white sm:h-4 sm:w-4" />
+                <h3 className="text-xs font-black text-[#07844f] sm:text-base">
                   পেমেন্ট করার নিয়ম
                 </h3>
               </div>
 
               <div className="grid grid-cols-3 divide-x divide-[#8bd9b2]">
                 <div className="flex flex-col items-center gap-0.5 px-1 text-center">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#079b63] text-[10px] font-black text-white sm:h-5 sm:w-5 sm:text-xs">
                     1
                   </span>
-                  <Send className="h-3 w-3 text-[#079b63]" />
-                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                  <Send className="h-2.5 w-2.5 text-[#079b63] sm:h-3 sm:w-3" />
+                  <p className="text-[9px] font-bold leading-tight text-slate-800 sm:text-xs">
                     নম্বরে টাকা পাঠান
                   </p>
                 </div>
 
                 <div className="flex flex-col items-center gap-0.5 px-1 text-center">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#079b63] text-[10px] font-black text-white sm:h-5 sm:w-5 sm:text-xs">
                     2
                   </span>
-                  <Hash className="h-3 w-3 text-[#079b63]" />
-                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                  <Hash className="h-2.5 w-2.5 text-[#079b63] sm:h-3 sm:w-3" />
+                  <p className="text-[9px] font-bold leading-tight text-slate-800 sm:text-xs">
                     TrxID লিখুন
                   </p>
                 </div>
 
                 <div className="flex flex-col items-center gap-0.5 px-1 text-center">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#079b63] text-xs font-black text-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#079b63] text-[10px] font-black text-white sm:h-5 sm:w-5 sm:text-xs">
                     3
                   </span>
-                  <Banknote className="h-3 w-3 text-[#079b63]" />
-                  <p className="text-[10px] font-bold leading-tight text-slate-800 sm:text-xs">
+                  <Banknote className="h-2.5 w-2.5 text-[#079b63] sm:h-3 sm:w-3" />
+                  <p className="text-[9px] font-bold leading-tight text-slate-800 sm:text-xs">
                     টাকার পরিমাণ লিখুন
                   </p>
                 </div>
@@ -334,12 +334,12 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
             )}
 
             {/* Payment Form */}
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+            <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-3">
 
               {/* Sender Phone */}
               <div>
-                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
-                  <Smartphone className="h-4 w-4 text-slate-700" />
+                <label className="mb-0.5 flex items-center gap-1 text-[10px] font-extrabold leading-tight text-slate-800 sm:mb-1 sm:gap-1.5 sm:text-sm">
+                  <Smartphone className="h-3 w-3 shrink-0 text-slate-700 sm:h-4 sm:w-4" />
                   প্রেরকের মোবাইল নম্বর
                 </label>
                 <input
@@ -352,14 +352,14 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                   onChange={(e) =>
                     setSenderPhone(e.target.value.replace(/\D/g, '').slice(0, 11))
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
                 />
               </div>
 
               {/* Transaction ID */}
               <div>
-                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
-                  <Hash className="h-4 w-4 text-emerald-600" />
+                <label className="mb-0.5 flex items-center gap-1 text-[10px] font-extrabold leading-tight text-slate-800 sm:mb-1 sm:gap-1.5 sm:text-sm">
+                  <Hash className="h-3 w-3 shrink-0 text-emerald-600 sm:h-4 sm:w-4" />
                   ট্রানজেকশন আইডি (TrxID)
                 </label>
                 <input
@@ -368,14 +368,14 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                   placeholder="যেমন: BK9A72LK19"
                   value={trxId}
                   onChange={(e) => setTrxId(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-mono font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
                 />
               </div>
 
               {/* Amount */}
               <div>
-                <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-800 sm:text-sm">
-                  <Banknote className="h-4 w-4 text-amber-500" />
+                <label className="mb-0.5 flex items-center gap-1 text-[10px] font-extrabold leading-tight text-slate-800 sm:mb-1 sm:gap-1.5 sm:text-sm">
+                  <Banknote className="h-3 w-3 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
                   কত টাকা পাঠিয়েছেন?
                 </label>
                 <input
@@ -385,7 +385,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
                   placeholder="যেমন: 1450"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:py-2"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-bold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
                 />
               </div>
 
@@ -393,13 +393,13 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#009b62] via-[#00a96b] to-[#00b879] py-2.5 text-sm font-black text-white shadow-md shadow-emerald-600/20 transition-all hover:from-[#008c55] hover:to-[#009b62] disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0 sm:self-end sm:py-2.5"
+                className="mt-0.5 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-[#009b62] via-[#00a96b] to-[#00b879] px-1.5 py-2 text-[10px] font-black leading-tight text-white shadow-md shadow-emerald-600/20 transition-all hover:from-[#008c55] hover:to-[#009b62] disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0 sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-sm sm:self-end"
               >
                 {isSubmitting ? (
                   'প্রসেসিং হচ্ছে...'
                 ) : (
                   <>
-                    <CheckCircle2 className="h-5 w-5 stroke-[2.5]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 stroke-[2.5] sm:h-5 sm:w-5" />
                     {tierLabel}
                   </>
                 )}
@@ -407,9 +407,9 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
             </form>
 
             {/* Verification Notice */}
-            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#c0f0d5] bg-[#e6fbef] px-3 py-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#079b63]" />
-              <p className="text-[11px] font-bold text-slate-800 text-center sm:text-xs">
+            <div className="flex items-center justify-center gap-1 rounded-lg border border-[#c0f0d5] bg-[#e6fbef] px-2 py-1.5 sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2">
+              <ShieldCheck className="h-3 w-3 shrink-0 text-[#079b63] sm:h-4 sm:w-4" />
+              <p className="text-[9px] font-bold text-slate-800 text-center sm:text-xs">
                 পেমেন্ট যাচাইয়ের পর আপনার ওয়ালেটে টাকা যোগ হবে
               </p>
             </div>
