@@ -172,7 +172,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
         className={presentation === 'inline'
           ? 'relative z-20 my-3 flex w-full justify-end px-1 sm:my-5 sm:px-4'
           : presentation === 'popover'
-          ? 'pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-transparent p-2 sm:p-4'
+          ? 'pointer-events-none fixed left-0 right-0 top-[50svh] z-[100] flex -translate-y-1/2 items-center justify-center bg-transparent p-2 sm:inset-0 sm:top-0 sm:translate-y-0 sm:p-4'
           : 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4'}
         onClick={presentation === 'modal' ? onClose : undefined}
       >
@@ -185,7 +185,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
           className={presentation === 'inline'
             ? 'relative ml-auto flex w-full max-w-[680px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-[0_20px_55px_-18px_rgba(5,150,105,0.38)] ring-4 ring-emerald-100/70 sm:rounded-[30px]'
             : presentation === 'popover'
-            ? 'pointer-events-auto relative my-auto flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-[20px] border-2 border-emerald-300 bg-white shadow-[0_18px_48px_-14px_rgba(15,23,42,0.3)] sm:max-h-[calc(100dvh-32px)] sm:rounded-[28px]'
+            ? 'pointer-events-auto relative flex max-h-[88svh] w-full max-w-[680px] flex-col overflow-hidden rounded-[20px] border-2 border-emerald-300 bg-white shadow-[0_18px_48px_-14px_rgba(15,23,42,0.3)] sm:my-auto sm:max-h-[calc(100dvh-32px)] sm:rounded-[28px]'
             : 'relative my-auto flex max-h-[calc(100dvh-16px)] w-full max-w-[760px] flex-col overflow-hidden rounded-[24px] border-2 border-emerald-300 bg-white shadow-2xl sm:max-h-[calc(100dvh-32px)] sm:rounded-[30px]'}
         >
           {/* Green Header */}
