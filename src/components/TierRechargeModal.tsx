@@ -88,7 +88,7 @@ export const TierRechargeModal: React.FC<TierRechargeModalProps> = ({
     };
   }, [isOpen, presentation]);
 
-  const bkashNumber = '01603054567';
+  const bkashNumber = '01984580548';
   const nagadNumber = '01923056778';
 
   const tierLabel =

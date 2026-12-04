@@ -71,7 +71,7 @@ export const WalletHubView: React.FC = () => {
   const [isWithdrawSubmitting, setIsWithdrawSubmitting] = useState(false);
 
   // বিকাশ ও নগদের নাম্বার (ব্যবহারকারী কপি করে সেন্ড মানি / পেমেন্ট করবেন)
-  const bkashNumber = '01603054567';
+  const bkashNumber = '01984580548';
   const nagadNumber = '01923056778';
 
   // নির্বাচিত মেথড অনুযায়ী বর্তমান নাম্বার
